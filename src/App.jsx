@@ -34,6 +34,7 @@ export default function App() {
     occupiedToday,
     activeBookingsCount,
     addResource,
+    toggleResourceStatus,
     bookingError,
     cancelBookingError,
     resourcesLoading,
@@ -69,6 +70,7 @@ export default function App() {
             resourcesLoading={resourcesLoading}
             resourcesError={resourcesError}
             onCreateResource={addResource}
+            onToggleResourceStatus={toggleResourceStatus}
           />
         ) : activeTab === 'booking' ? (
           <div className="booking-layout">

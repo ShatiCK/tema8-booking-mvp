@@ -9,9 +9,16 @@ const initialForm = {
   description: '',
 };
 
-export default function AdminPage({ resources, resourcesLoading, resourcesError, onCreateResource }) {
+export default function AdminPage({
+  resources,
+  resourcesLoading,
+  resourcesError,
+  onCreateResource,
+  onToggleResourceStatus,
+}) {
   const [form, setForm] = useState(initialForm);
   const [createError, setCreateError] = useState('');
+  const [statusError, setStatusError] = useState('');
 
   function updateField(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -43,6 +50,17 @@ export default function AdminPage({ resources, resourcesLoading, resourcesError,
     }
 
     setForm(initialForm);
+  }
+
+  async function handleToggleStatus(resource) {
+    setStatusError('');
+
+    const isActive = resource.is_active !== false;
+    const { error } = await onToggleResourceStatus(resource.id, !isActive);
+
+    if (error) {
+      setStatusError('Не удалось изменить статус ресурса. Проверьте права администратора.');
+    }
   }
 
   return (
@@ -127,6 +145,7 @@ export default function AdminPage({ resources, resourcesLoading, resourcesError,
         <p>Ресурсы не найдены.</p>
       ) : (
         <div className="booking-list">
+          {statusError && <p>{statusError}</p>}
           {resources.map((resource) => (
             <article className="booking-item" key={resource.id}>
               <div>
@@ -138,6 +157,9 @@ export default function AdminPage({ resources, resourcesLoading, resourcesError,
                 <b>{resource.capacity ?? '—'}</b>
                 {resource.is_active === false ? 'неактивен' : 'активен'}
               </div>
+              <button onClick={() => handleToggleStatus(resource)}>
+                {resource.is_active === false ? 'Включить' : 'Отключить'}
+              </button>
             </article>
           ))}
         </div>

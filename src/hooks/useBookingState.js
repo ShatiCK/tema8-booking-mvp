@@ -20,7 +20,13 @@ function getCreateBookingErrorMessage(error) {
 }
 
 export default function useBookingState(user, authLoading) {
-  const { resources, loading: resourcesLoading, error: resourcesError, addResource } = useResources();
+  const {
+    resources,
+    loading: resourcesLoading,
+    error: resourcesError,
+    addResource,
+    toggleResourceStatus,
+  } = useResources();
   const { bookings: loadedBookings, loading: bookingsLoading, error: bookingsError } = useBookings(user, authLoading);
   const [activeTab, setActiveTab] = useState('booking');
   const [typeFilter, setTypeFilter] = useState('Все');
@@ -36,11 +42,18 @@ export default function useBookingState(user, authLoading) {
   const [bookingError, setBookingError] = useState('');
   const [cancelBookingError, setCancelBookingError] = useState('');
 
-  const visibleResources = useMemo(() => filterResources(resources, typeFilter, query), [resources, typeFilter, query]);
+  const activeResources = useMemo(
+    () => resources.filter((resource) => resource.is_active !== false),
+    [resources],
+  );
+  const visibleResources = useMemo(
+    () => filterResources(activeResources, typeFilter, query),
+    [activeResources, typeFilter, query],
+  );
 
   const selectedResource = useMemo(
-    () => resources.find((item) => item.id === selectedResourceId) ?? resources[0] ?? mockResources[0],
-    [resources, selectedResourceId],
+    () => activeResources.find((item) => item.id === selectedResourceId) ?? activeResources[0] ?? mockResources[0],
+    [activeResources, selectedResourceId],
   );
   const slotBooking = findBookingForSlot(bookings, selectedResource.id, selectedSlot.day, selectedSlot.time);
   const myBookings = user
@@ -50,10 +63,10 @@ export default function useBookingState(user, authLoading) {
   const activeBookingsCount = bookings.length;
 
   useEffect(() => {
-    if (resources.length > 0 && !resources.some((resource) => resource.id === selectedResourceId)) {
-      setSelectedResourceId(resources[0].id);
+    if (activeResources.length > 0 && !activeResources.some((resource) => resource.id === selectedResourceId)) {
+      setSelectedResourceId(activeResources[0].id);
     }
-  }, [resources, selectedResourceId]);
+  }, [activeResources, selectedResourceId]);
 
   useEffect(() => {
     setBookings(loadedBookings);
@@ -173,6 +186,7 @@ export default function useBookingState(user, authLoading) {
     occupiedToday,
     activeBookingsCount,
     addResource,
+    toggleResourceStatus,
     selectResource,
     handleSubmit,
     cancelBooking,

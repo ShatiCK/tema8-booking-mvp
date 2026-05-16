@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DoorOpen, Laptop, MonitorUp, PackageCheck, Video } from 'lucide-react';
-import { createResource as createResourceRequest, getResources } from '../api/resourcesApi';
+import { createResource as createResourceRequest, getResources, updateResource } from '../api/resourcesApi';
 import { resources as mockResources } from '../data/mockData';
 
 function getResourceIcon(resource) {
@@ -37,7 +37,7 @@ export default function useResources() {
     let active = true;
 
     async function loadResources() {
-      const { data, error: resourcesError } = await getResources();
+      const { data, error: resourcesError } = await getResources({ includeInactive: true });
 
       if (!active) {
         return;
@@ -75,10 +75,29 @@ export default function useResources() {
     return { data: createdResource, error: null };
   }
 
+  async function toggleResourceStatus(resourceId, isActive) {
+    const { data, error: updateError } = await updateResource(resourceId, { is_active: isActive });
+
+    if (updateError) {
+      return { data: null, error: updateError };
+    }
+
+    const updatedResource = mapResource(data);
+    setResources((current) =>
+      current
+        .map((resource) => (resource.id === resourceId ? updatedResource : resource))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    );
+    setError('');
+
+    return { data: updatedResource, error: null };
+  }
+
   return {
     resources,
     loading,
     error,
     addResource,
+    toggleResourceStatus,
   };
 }

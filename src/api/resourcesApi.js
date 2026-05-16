@@ -1,11 +1,17 @@
 import { getSupabaseConfigError, supabase } from '../lib/supabaseClient';
 
-export async function getResources() {
+export async function getResources({ includeInactive = false } = {}) {
   if (!supabase) {
     return { data: [], error: getSupabaseConfigError() };
   }
 
-  return supabase.from('resources').select('*').eq('is_active', true).order('name', { ascending: true });
+  let query = supabase.from('resources').select('*').order('name', { ascending: true });
+
+  if (!includeInactive) {
+    query = query.eq('is_active', true);
+  }
+
+  return query;
 }
 
 export async function createResource(resource) {
