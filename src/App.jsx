@@ -7,9 +7,11 @@ import Topbar from './components/layout/Topbar';
 import ResourcePanel from './components/resources/ResourcePanel';
 import useAuth from './hooks/useAuth';
 import useBookingState from './hooks/useBookingState';
+import useProfile from './hooks/useProfile';
 
 export default function App() {
   const auth = useAuth();
+  const profile = useProfile(auth.user);
   const {
     activeTab,
     setActiveTab,
@@ -38,7 +40,12 @@ export default function App() {
 
   return (
     <main className="app-shell">
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} occupiedToday={occupiedToday} />
+      <Sidebar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        occupiedToday={occupiedToday}
+        isAdmin={profile.isAdmin}
+      />
 
       <section className="workspace">
         <Topbar activeBookingsCount={activeBookingsCount} />
@@ -51,7 +58,17 @@ export default function App() {
           onSignOut={auth.signOut}
         />
 
-        {activeTab === 'booking' ? (
+        {activeTab === 'admin' ? (
+          <section className="panel mine-panel">
+            <div className="mine-header">
+              <div>
+                <p className="eyebrow">Админка</p>
+                <h2>Админ-панель</h2>
+              </div>
+            </div>
+            <p>Здесь будет управление ресурсами и бронированиями.</p>
+          </section>
+        ) : activeTab === 'booking' ? (
           <div className="booking-layout">
             <ResourcePanel
               query={query}

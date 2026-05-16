@@ -1,6 +1,6 @@
-import { Building2, CalendarDays, UserRound } from 'lucide-react';
+import { Building2, CalendarDays, Settings2, UserRound } from 'lucide-react';
 
-export default function Sidebar({ activeTab, setActiveTab, occupiedToday }) {
+export default function Sidebar({ activeTab, setActiveTab, occupiedToday, isAdmin }) {
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -22,6 +22,12 @@ export default function Sidebar({ activeTab, setActiveTab, occupiedToday }) {
           <UserRound size={18} />
           Мои брони
         </button>
+        {isAdmin && (
+          <button className={activeTab === 'admin' ? 'active' : ''} onClick={() => setActiveTab('admin')}>
+            <Settings2 size={18} />
+            Админка
+          </button>
+        )}
       </nav>
 
       <section className="side-summary">
