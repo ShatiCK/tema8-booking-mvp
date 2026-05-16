@@ -1,16 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Building2,
-  CalendarDays,
-  Clock3,
-  Filter,
-  Search,
-  Settings2,
-  UserRound,
-} from 'lucide-react';
+import { Clock3, Filter, Search, Settings2 } from 'lucide-react';
 import BookingForm from './components/bookings/BookingForm';
 import MyBookings from './components/bookings/MyBookings';
 import CalendarGrid from './components/calendar/CalendarGrid';
+import Sidebar from './components/layout/Sidebar';
 import ResourceCard from './components/resources/ResourceCard';
 import { initialBookings, resources, typeOptions } from './data/mockData';
 import { filterResources, findBookingForSlot, findFirstFreeSlot } from './utils/bookingUtils';
@@ -33,6 +26,7 @@ export default function App() {
   const selectedResource = resources.find((item) => item.id === selectedResourceId) ?? resources[0];
   const slotBooking = findBookingForSlot(bookings, selectedResource.id, selectedSlot.day, selectedSlot.time);
   const myBookings = bookings.filter((booking) => booking.owner === form.owner);
+  const occupiedToday = bookings.filter((booking) => booking.day === 'wed').length;
 
   function selectResource(resourceId) {
     setSelectedResourceId(resourceId);
@@ -69,34 +63,7 @@ export default function App() {
 
   return (
     <main className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark">
-            <Building2 size={22} />
-          </div>
-          <div>
-            <strong>Tema8 Booking</strong>
-            <span>учебный MVP</span>
-          </div>
-        </div>
-
-        <nav className="tabs" aria-label="Разделы">
-          <button className={activeTab === 'booking' ? 'active' : ''} onClick={() => setActiveTab('booking')}>
-            <CalendarDays size={18} />
-            Бронирование
-          </button>
-          <button className={activeTab === 'mine' ? 'active' : ''} onClick={() => setActiveTab('mine')}>
-            <UserRound size={18} />
-            Мои брони
-          </button>
-        </nav>
-
-        <section className="side-summary">
-          <span>Занято сегодня</span>
-          <strong>{bookings.filter((booking) => booking.day === 'wed').length}</strong>
-          <p>Слоты обновляются из mock data внутри клиента.</p>
-        </section>
-      </aside>
+      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} occupiedToday={occupiedToday} />
 
       <section className="workspace">
         <header className="topbar">
