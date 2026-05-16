@@ -5,7 +5,7 @@ export async function getBookings() {
     return { data: [], error: getSupabaseConfigError() };
   }
 
-  return supabase.from('bookings').select('*').order('day', { ascending: true }).order('time', { ascending: true });
+  return supabase.from('bookings').select('*').eq('status', 'active').order('starts_at', { ascending: true });
 }
 
 export async function createBooking(booking) {

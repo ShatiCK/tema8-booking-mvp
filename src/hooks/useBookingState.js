@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { initialBookings, resources as mockResources, typeOptions } from '../data/mockData';
 import { filterResources, findBookingForSlot, findFirstFreeSlot } from '../utils/bookingUtils';
+import useBookings from './useBookings';
 import useResources from './useResources';
 
 export default function useBookingState() {
   const { resources, loading: resourcesLoading, error: resourcesError } = useResources();
+  const { bookings: loadedBookings, loading: bookingsLoading, error: bookingsError } = useBookings();
   const [activeTab, setActiveTab] = useState('booking');
   const [typeFilter, setTypeFilter] = useState('Все');
   const [query, setQuery] = useState('');
@@ -25,7 +27,7 @@ export default function useBookingState() {
   );
   const slotBooking = findBookingForSlot(bookings, selectedResource.id, selectedSlot.day, selectedSlot.time);
   const myBookings = bookings.filter((booking) => booking.owner === form.owner);
-  const occupiedToday = bookings.filter((booking) => booking.day === 'wed').length;
+  const occupiedToday = bookings.length;
   const activeBookingsCount = bookings.length;
 
   useEffect(() => {
@@ -33,6 +35,10 @@ export default function useBookingState() {
       setSelectedResourceId(resources[0].id);
     }
   }, [resources, selectedResourceId]);
+
+  useEffect(() => {
+    setBookings(loadedBookings);
+  }, [loadedBookings]);
 
   function selectResource(resourceId) {
     setSelectedResourceId(resourceId);
@@ -82,6 +88,8 @@ export default function useBookingState() {
     typeOptions,
     resourcesLoading,
     resourcesError,
+    bookingsLoading,
+    bookingsError,
     visibleResources,
     selectedResource,
     slotBooking,

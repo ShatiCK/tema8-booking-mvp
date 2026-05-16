@@ -25,9 +25,9 @@ export default function Sidebar({ activeTab, setActiveTab, occupiedToday }) {
       </nav>
 
       <section className="side-summary">
-        <span>Занято сегодня</span>
+        <span>Занято в расписании</span>
         <strong>{occupiedToday}</strong>
-        <p>Слоты обновляются из mock data внутри клиента.</p>
+        <p>Данные загружаются из Supabase.</p>
       </section>
     </aside>
   );
