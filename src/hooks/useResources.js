@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DoorOpen, Laptop, MonitorUp, PackageCheck, Video } from 'lucide-react';
-import { getResources } from '../api/resourcesApi';
+import { createResource as createResourceRequest, getResources } from '../api/resourcesApi';
 import { resources as mockResources } from '../data/mockData';
 
 function getResourceIcon(resource) {
@@ -61,9 +61,24 @@ export default function useResources() {
     };
   }, []);
 
+  async function addResource(resource) {
+    const { data, error: createError } = await createResourceRequest(resource);
+
+    if (createError) {
+      return { data: null, error: createError };
+    }
+
+    const createdResource = mapResource(data);
+    setResources((current) => [...current, createdResource].sort((a, b) => a.name.localeCompare(b.name)));
+    setError('');
+
+    return { data: createdResource, error: null };
+  }
+
   return {
     resources,
     loading,
     error,
+    addResource,
   };
 }

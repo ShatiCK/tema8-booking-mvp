@@ -20,7 +20,7 @@ function getCreateBookingErrorMessage(error) {
 }
 
 export default function useBookingState(user, authLoading) {
-  const { resources, loading: resourcesLoading, error: resourcesError } = useResources();
+  const { resources, loading: resourcesLoading, error: resourcesError, addResource } = useResources();
   const { bookings: loadedBookings, loading: bookingsLoading, error: bookingsError } = useBookings(user, authLoading);
   const [activeTab, setActiveTab] = useState('booking');
   const [typeFilter, setTypeFilter] = useState('Все');
@@ -172,6 +172,7 @@ export default function useBookingState(user, authLoading) {
     myBookings,
     occupiedToday,
     activeBookingsCount,
+    addResource,
     selectResource,
     handleSubmit,
     cancelBooking,

@@ -33,6 +33,7 @@ export default function App() {
     myBookings,
     occupiedToday,
     activeBookingsCount,
+    addResource,
     bookingError,
     cancelBookingError,
     resourcesLoading,
@@ -63,7 +64,12 @@ export default function App() {
         />
 
         {activeTab === 'admin' ? (
-          <AdminPage resources={resources} resourcesLoading={resourcesLoading} resourcesError={resourcesError} />
+          <AdminPage
+            resources={resources}
+            resourcesLoading={resourcesLoading}
+            resourcesError={resourcesError}
+            onCreateResource={addResource}
+          />
         ) : activeTab === 'booking' ? (
           <div className="booking-layout">
             <ResourcePanel
