@@ -156,6 +156,7 @@ export default function useBookingState(user, authLoading) {
     selectedSlot,
     setSelectedSlot,
     bookings,
+    resources,
     form,
     setForm,
     typeOptions,

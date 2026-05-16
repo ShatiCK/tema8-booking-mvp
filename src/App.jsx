@@ -1,4 +1,5 @@
 import AuthPanel from './components/auth/AuthPanel';
+import AdminPage from './components/admin/AdminPage';
 import BookingDetailsPanel from './components/bookings/BookingDetailsPanel';
 import MyBookings from './components/bookings/MyBookings';
 import CalendarPanel from './components/calendar/CalendarPanel';
@@ -22,6 +23,7 @@ export default function App() {
     selectedSlot,
     setSelectedSlot,
     bookings,
+    resources,
     form,
     setForm,
     typeOptions,
@@ -33,6 +35,8 @@ export default function App() {
     activeBookingsCount,
     bookingError,
     cancelBookingError,
+    resourcesLoading,
+    resourcesError,
     selectResource,
     handleSubmit,
     cancelBooking,
@@ -59,15 +63,7 @@ export default function App() {
         />
 
         {activeTab === 'admin' ? (
-          <section className="panel mine-panel">
-            <div className="mine-header">
-              <div>
-                <p className="eyebrow">Админка</p>
-                <h2>Админ-панель</h2>
-              </div>
-            </div>
-            <p>Здесь будет управление ресурсами и бронированиями.</p>
-          </section>
+          <AdminPage resources={resources} resourcesLoading={resourcesLoading} resourcesError={resourcesError} />
         ) : activeTab === 'booking' ? (
           <div className="booking-layout">
             <ResourcePanel
