@@ -6,6 +6,7 @@ import CalendarPanel from './components/calendar/CalendarPanel';
 import Sidebar from './components/layout/Sidebar';
 import Topbar from './components/layout/Topbar';
 import ResourcePanel from './components/resources/ResourcePanel';
+import useAdminBookings from './hooks/useAdminBookings';
 import useAuth from './hooks/useAuth';
 import useBookingState from './hooks/useBookingState';
 import useProfile from './hooks/useProfile';
@@ -13,6 +14,7 @@ import useProfile from './hooks/useProfile';
 export default function App() {
   const auth = useAuth();
   const profile = useProfile(auth.user);
+  const adminBookings = useAdminBookings(profile.isAdmin);
   const {
     activeTab,
     setActiveTab,
@@ -71,6 +73,9 @@ export default function App() {
             resourcesError={resourcesError}
             onCreateResource={addResource}
             onToggleResourceStatus={toggleResourceStatus}
+            adminBookings={adminBookings.bookings}
+            adminBookingsLoading={adminBookings.loading}
+            adminBookingsError={adminBookings.error}
           />
         ) : activeTab === 'booking' ? (
           <div className="booking-layout">

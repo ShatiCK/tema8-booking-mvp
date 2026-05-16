@@ -15,6 +15,9 @@ export default function AdminPage({
   resourcesError,
   onCreateResource,
   onToggleResourceStatus,
+  adminBookings,
+  adminBookingsLoading,
+  adminBookingsError,
 }) {
   const [form, setForm] = useState(initialForm);
   const [createError, setCreateError] = useState('');
@@ -160,6 +163,41 @@ export default function AdminPage({
               <button onClick={() => handleToggleStatus(resource)}>
                 {resource.is_active === false ? 'Включить' : 'Отключить'}
               </button>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <div className="panel-title">
+        <div>
+          <p className="eyebrow">Бронирования</p>
+          <h2>Все бронирования</h2>
+        </div>
+      </div>
+
+      {adminBookingsLoading ? (
+        <p>Загрузка бронирований...</p>
+      ) : adminBookingsError ? (
+        <p>Не удалось загрузить бронирования.</p>
+      ) : adminBookings.length === 0 ? (
+        <p>Бронирования не найдены.</p>
+      ) : (
+        <div className="booking-list">
+          {adminBookings.map((booking) => (
+            <article className="booking-item" key={booking.id}>
+              <div>
+                <span className="booking-date">{booking.status}</span>
+                <h3>{booking.title}</h3>
+                <p>{booking.resources?.name ?? booking.resource_id}</p>
+                <p>
+                  {new Date(booking.starts_at).toLocaleString('ru-RU')} —{' '}
+                  {new Date(booking.ends_at).toLocaleString('ru-RU')}
+                </p>
+              </div>
+              <div className="availability">
+                <b>{booking.profiles?.full_name ?? booking.user_id}</b>
+                {booking.resources?.type ?? ''}
+              </div>
             </article>
           ))}
         </div>

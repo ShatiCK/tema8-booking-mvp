@@ -12,6 +12,28 @@ export async function getBookings() {
     .order('starts_at', { ascending: true });
 }
 
+export async function getAllBookings() {
+  if (!supabase) {
+    return { data: [], error: getSupabaseConfigError() };
+  }
+
+  const result = await supabase
+    .from('bookings')
+    .select(
+      'id, resource_id, user_id, title, purpose, starts_at, ends_at, status, created_at, updated_at, resources(name, type, location), profiles(full_name, role)',
+    )
+    .order('starts_at', { ascending: false });
+
+  if (!result.error) {
+    return result;
+  }
+
+  return supabase
+    .from('bookings')
+    .select('id, resource_id, user_id, title, purpose, starts_at, ends_at, status, created_at, updated_at')
+    .order('starts_at', { ascending: false });
+}
+
 export async function createBooking({ resourceId, userId, title, purpose, startsAt, endsAt }) {
   if (!supabase) {
     return { data: null, error: getSupabaseConfigError() };
