@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { cancelBooking as cancelBookingRequest, createBooking } from '../api/bookingsApi';
 import { initialBookings, resources as mockResources, typeOptions } from '../data/mockData';
 import { isSupabaseConfigured } from '../lib/supabaseClient';
-import { createBookingDateTimeRange, mapSupabaseBookingToUiBooking } from '../utils/bookingDateUtils';
+import { createBookingDateTimeRange } from '../utils/bookingDateUtils';
 import { filterResources, findBookingForSlot, findFirstFreeSlot } from '../utils/bookingUtils';
 import useBookings from './useBookings';
 import useResources from './useResources';
@@ -24,10 +24,16 @@ export default function useBookingState(user, authLoading) {
     resources,
     loading: resourcesLoading,
     error: resourcesError,
+    refreshResources,
     addResource,
     toggleResourceStatus,
   } = useResources();
-  const { bookings: loadedBookings, loading: bookingsLoading, error: bookingsError } = useBookings(user, authLoading);
+  const {
+    bookings: loadedBookings,
+    loading: bookingsLoading,
+    error: bookingsError,
+    refreshBookings,
+  } = useBookings(user, authLoading);
   const [activeTab, setActiveTab] = useState('booking');
   const [typeFilter, setTypeFilter] = useState('Все');
   const [query, setQuery] = useState('');
@@ -116,7 +122,7 @@ export default function useBookingState(user, authLoading) {
       return;
     }
 
-    const { data, error } = await createBooking({
+    const { error } = await createBooking({
       resourceId: selectedResource.id,
       userId: user.id,
       title: form.title.trim(),
@@ -130,8 +136,10 @@ export default function useBookingState(user, authLoading) {
       return;
     }
 
-    const createdBooking = mapSupabaseBookingToUiBooking(data) ?? localBooking;
-    setBookings((current) => [...current, createdBooking]);
+    const refreshed = await refreshBookings();
+    if (refreshed?.data) {
+      setBookings(refreshed.data);
+    }
     setForm((current) => ({ ...current, title: '', comment: '' }));
     setActiveTab('mine');
   }
@@ -156,7 +164,10 @@ export default function useBookingState(user, authLoading) {
       return;
     }
 
-    setBookings((current) => current.filter((booking) => booking.id !== bookingId));
+    const refreshed = await refreshBookings();
+    if (refreshed?.data) {
+      setBookings(refreshed.data);
+    }
   }
 
   return {
@@ -177,6 +188,8 @@ export default function useBookingState(user, authLoading) {
     resourcesError,
     bookingsLoading,
     bookingsError,
+    refreshResources,
+    refreshBookings,
     bookingError,
     cancelBookingError,
     visibleResources,

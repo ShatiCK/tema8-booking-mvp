@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { DoorOpen, Laptop, MonitorUp, PackageCheck, Video } from 'lucide-react';
 import { createResource as createResourceRequest, getResources, updateResource } from '../api/resourcesApi';
 import { resources as mockResources } from '../data/mockData';
@@ -33,33 +33,29 @@ export default function useResources() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let active = true;
+  const refreshResources = useCallback(async () => {
+    setLoading(true);
 
-    async function loadResources() {
-      const { data, error: resourcesError } = await getResources({ includeInactive: true });
+    const { data, error: resourcesError } = await getResources({ includeInactive: true });
 
-      if (!active) {
-        return;
-      }
-
-      if (resourcesError || !data?.length) {
-        setResources(mockResources);
-        setError(resourcesError?.message ?? '');
-      } else {
-        setResources(data.map(mapResource));
-        setError('');
-      }
-
+    if (resourcesError || !data?.length) {
+      setResources(mockResources);
+      setError(resourcesError?.message ?? '');
       setLoading(false);
+      return { data: mockResources, error: resourcesError ?? null };
     }
 
-    loadResources();
+    const mappedResources = data.map(mapResource);
+    setResources(mappedResources);
+    setError('');
+    setLoading(false);
 
-    return () => {
-      active = false;
-    };
+    return { data: mappedResources, error: null };
   }, []);
+
+  useEffect(() => {
+    refreshResources();
+  }, [refreshResources]);
 
   async function addResource(resource) {
     const { data, error: createError } = await createResourceRequest(resource);
@@ -69,7 +65,7 @@ export default function useResources() {
     }
 
     const createdResource = mapResource(data);
-    setResources((current) => [...current, createdResource].sort((a, b) => a.name.localeCompare(b.name)));
+    await refreshResources();
     setError('');
 
     return { data: createdResource, error: null };
@@ -83,11 +79,7 @@ export default function useResources() {
     }
 
     const updatedResource = mapResource(data);
-    setResources((current) =>
-      current
-        .map((resource) => (resource.id === resourceId ? updatedResource : resource))
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    );
+    await refreshResources();
     setError('');
 
     return { data: updatedResource, error: null };
@@ -97,6 +89,7 @@ export default function useResources() {
     resources,
     loading,
     error,
+    refreshResources,
     addResource,
     toggleResourceStatus,
   };

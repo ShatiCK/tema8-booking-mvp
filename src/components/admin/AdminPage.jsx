@@ -13,15 +13,20 @@ export default function AdminPage({
   resources,
   resourcesLoading,
   resourcesError,
+  onRefreshResources,
   onCreateResource,
   onToggleResourceStatus,
   adminBookings,
   adminBookingsLoading,
   adminBookingsError,
+  onRefreshAdminBookings,
+  onRefreshBookings,
+  onCancelAdminBooking,
 }) {
   const [form, setForm] = useState(initialForm);
   const [createError, setCreateError] = useState('');
   const [statusError, setStatusError] = useState('');
+  const [cancelBookingError, setCancelBookingError] = useState('');
 
   function updateField(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -64,6 +69,19 @@ export default function AdminPage({
     if (error) {
       setStatusError('Не удалось изменить статус ресурса. Проверьте права администратора.');
     }
+  }
+
+  async function handleCancelBooking(bookingId) {
+    setCancelBookingError('');
+
+    const { error } = await onCancelAdminBooking(bookingId);
+
+    if (error) {
+      setCancelBookingError('Не удалось отменить бронирование.');
+      return;
+    }
+
+    await onRefreshBookings();
   }
 
   return (
@@ -175,6 +193,10 @@ export default function AdminPage({
         </div>
       </div>
 
+      <button type="button" onClick={onRefreshAdminBookings}>
+        Обновить бронирования
+      </button>
+
       {adminBookingsLoading ? (
         <p>Загрузка бронирований...</p>
       ) : adminBookingsError ? (
@@ -183,6 +205,7 @@ export default function AdminPage({
         <p>Бронирования не найдены.</p>
       ) : (
         <div className="booking-list">
+          {cancelBookingError && <p>{cancelBookingError}</p>}
           {adminBookings.map((booking) => (
             <article className="booking-item" key={booking.id}>
               <div>
@@ -198,6 +221,9 @@ export default function AdminPage({
                 <b>{booking.profiles?.full_name ?? booking.user_id}</b>
                 {booking.resources?.type ?? ''}
               </div>
+              {booking.status === 'active' && (
+                <button onClick={() => handleCancelBooking(booking.id)}>Отменить</button>
+              )}
             </article>
           ))}
         </div>

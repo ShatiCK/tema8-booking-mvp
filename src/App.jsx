@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import AuthPanel from './components/auth/AuthPanel';
 import AdminPage from './components/admin/AdminPage';
 import BookingDetailsPanel from './components/bookings/BookingDetailsPanel';
@@ -14,7 +15,7 @@ import useProfile from './hooks/useProfile';
 export default function App() {
   const auth = useAuth();
   const profile = useProfile(auth.user);
-  const adminBookings = useAdminBookings(profile.isAdmin);
+  const adminBookingsState = useAdminBookings(profile.isAdmin);
   const {
     activeTab,
     setActiveTab,
@@ -37,6 +38,8 @@ export default function App() {
     activeBookingsCount,
     addResource,
     toggleResourceStatus,
+    refreshResources,
+    refreshBookings,
     bookingError,
     cancelBookingError,
     resourcesLoading,
@@ -45,6 +48,12 @@ export default function App() {
     handleSubmit,
     cancelBooking,
   } = useBookingState(auth.user, auth.loading);
+
+  useEffect(() => {
+    if (activeTab === 'admin') {
+      adminBookingsState.refreshAdminBookings();
+    }
+  }, [activeTab, adminBookingsState.refreshAdminBookings]);
 
   return (
     <main className="app-shell">
@@ -71,11 +80,15 @@ export default function App() {
             resources={resources}
             resourcesLoading={resourcesLoading}
             resourcesError={resourcesError}
+            onRefreshResources={refreshResources}
             onCreateResource={addResource}
             onToggleResourceStatus={toggleResourceStatus}
-            adminBookings={adminBookings.bookings}
-            adminBookingsLoading={adminBookings.loading}
-            adminBookingsError={adminBookings.error}
+            adminBookings={adminBookingsState.adminBookings}
+            adminBookingsLoading={adminBookingsState.loading}
+            adminBookingsError={adminBookingsState.error}
+            onRefreshAdminBookings={adminBookingsState.refreshAdminBookings}
+            onRefreshBookings={refreshBookings}
+            onCancelAdminBooking={adminBookingsState.cancelAdminBooking}
           />
         ) : activeTab === 'booking' ? (
           <div className="booking-layout">

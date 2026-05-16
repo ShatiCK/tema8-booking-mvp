@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getBookings } from '../api/bookingsApi';
 import { initialBookings } from '../data/mockData';
 import { isSupabaseConfigured } from '../lib/supabaseClient';
@@ -9,57 +9,52 @@ export default function useBookings(user, authLoading) {
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let active = true;
-
-    async function loadBookings() {
-      if (!isSupabaseConfigured) {
-        setBookings(initialBookings);
-        setLoading(false);
-        return;
-      }
-
-      if (authLoading) {
-        setLoading(true);
-        return;
-      }
-
-      if (!user) {
-        setBookings(initialBookings);
-        setError('');
-        setLoading(false);
-        return;
-      }
-
-      const { data, error: bookingsError } = await getBookings();
-
-      if (!active) {
-        return;
-      }
-
-      if (bookingsError) {
-        setBookings(initialBookings);
-        setError(bookingsError.message);
-      } else {
-        const uiBookings = (data ?? []).map(mapSupabaseBookingToUiBooking).filter(Boolean);
-        console.log('Supabase bookings loaded:', data?.length ?? 0, 'mapped:', uiBookings.length);
-        setBookings(uiBookings);
-        setError('');
-      }
-
+  const refreshBookings = useCallback(async () => {
+    if (!isSupabaseConfigured) {
+      setBookings(initialBookings);
       setLoading(false);
+      return { data: initialBookings, error: null };
     }
 
-    loadBookings();
+    if (authLoading) {
+      setLoading(true);
+      return { data: null, error: null };
+    }
 
-    return () => {
-      active = false;
-    };
+    if (!user) {
+      setBookings(initialBookings);
+      setError('');
+      setLoading(false);
+      return { data: initialBookings, error: null };
+    }
+
+    setLoading(true);
+    const { data, error: bookingsError } = await getBookings();
+
+    if (bookingsError) {
+      setBookings(initialBookings);
+      setError(bookingsError.message);
+      setLoading(false);
+      return { data: initialBookings, error: bookingsError };
+    }
+
+    const uiBookings = (data ?? []).map(mapSupabaseBookingToUiBooking).filter(Boolean);
+    console.log('Supabase bookings loaded:', data?.length ?? 0, 'mapped:', uiBookings.length);
+    setBookings(uiBookings);
+    setError('');
+    setLoading(false);
+
+    return { data: uiBookings, error: null };
   }, [authLoading, user]);
+
+  useEffect(() => {
+    refreshBookings();
+  }, [refreshBookings]);
 
   return {
     bookings,
     loading,
     error,
+    refreshBookings,
   };
 }
