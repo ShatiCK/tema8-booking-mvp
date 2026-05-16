@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Clock3, Filter, Search, Settings2 } from 'lucide-react';
+import { Clock3, Settings2 } from 'lucide-react';
 import BookingForm from './components/bookings/BookingForm';
 import MyBookings from './components/bookings/MyBookings';
 import CalendarGrid from './components/calendar/CalendarGrid';
 import Sidebar from './components/layout/Sidebar';
 import Topbar from './components/layout/Topbar';
-import ResourceCard from './components/resources/ResourceCard';
+import ResourcePanel from './components/resources/ResourcePanel';
 import { initialBookings, resources, typeOptions } from './data/mockData';
 import { filterResources, findBookingForSlot, findFirstFreeSlot } from './utils/bookingUtils';
 
@@ -72,48 +72,17 @@ export default function App() {
 
         {activeTab === 'booking' ? (
           <div className="booking-layout">
-            <section className="panel resource-panel">
-              <div className="panel-title">
-                <div>
-                  <p className="eyebrow">Ресурсы</p>
-                  <h2>Выберите объект</h2>
-                </div>
-                <Filter size={18} />
-              </div>
-
-              <div className="search-row">
-                <Search size={17} />
-                <input
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Поиск по названию или оснащению"
-                />
-              </div>
-
-              <div className="segmented" aria-label="Фильтр по типу">
-                {typeOptions.map((type) => (
-                  <button
-                    key={type}
-                    className={typeFilter === type ? 'selected' : ''}
-                    onClick={() => setTypeFilter(type)}
-                  >
-                    {type}
-                  </button>
-                ))}
-              </div>
-
-              <div className="resource-list">
-                {visibleResources.map((resource) => (
-                  <ResourceCard
-                    key={resource.id}
-                    resource={resource}
-                    active={resource.id === selectedResource.id}
-                    bookings={bookings}
-                    onSelect={() => selectResource(resource.id)}
-                  />
-                ))}
-              </div>
-            </section>
+            <ResourcePanel
+              query={query}
+              setQuery={setQuery}
+              typeFilter={typeFilter}
+              setTypeFilter={setTypeFilter}
+              typeOptions={typeOptions}
+              visibleResources={visibleResources}
+              selectedResource={selectedResource}
+              setSelectedResource={selectResource}
+              bookings={bookings}
+            />
 
             <section className="panel calendar-panel">
               <div className="panel-title">
