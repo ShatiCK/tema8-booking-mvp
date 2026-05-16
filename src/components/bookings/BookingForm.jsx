@@ -3,26 +3,47 @@ import { days } from '../../data/mockData';
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function getBookingOwnerLabel(booking) {
+function getBookingOwnerLabel(booking, currentUserId, currentUserLabel) {
   const owner = booking?.owner?.trim();
+  const displayName = booking?.displayName?.trim();
   const fullName = booking?.fullName?.trim();
+  const isCurrentUserBooking =
+    Boolean(currentUserId) && (booking?.userId === currentUserId || booking?.ownerId === currentUserId);
+
+  if (isCurrentUserBooking) {
+    return currentUserLabel || 'Пользователь';
+  }
 
   if (owner && !uuidPattern.test(owner)) {
     return owner;
+  }
+
+  if (displayName) {
+    return displayName;
   }
 
   if (fullName) {
     return fullName;
   }
 
-  if (booking?.hasProfile || booking?.ownerId || booking?.userId) {
-    return 'Студент группы ФБИ-33';
+  if (booking?.hasProfile) {
+    return 'Пользователь';
   }
 
-  return 'Пользователь';
+  return 'Другой пользователь';
 }
 
-export default function BookingForm({ form, resource, selectedSlot, slotBooking, bookingOwner, onChange, onSubmit, error }) {
+export default function BookingForm({
+  form,
+  resource,
+  selectedSlot,
+  slotBooking,
+  bookingOwner,
+  currentUserId,
+  onChange,
+  onSubmit,
+  error,
+}) {
   const day = days.find((item) => item.key === selectedSlot.day);
 
   return (
@@ -41,7 +62,7 @@ export default function BookingForm({ form, resource, selectedSlot, slotBooking,
         <div className="busy-details">
           <span>Текущая бронь</span>
           <strong>{slotBooking.title}</strong>
-          <p>Кто забронировал: {getBookingOwnerLabel(slotBooking)}</p>
+          <p>Кто забронировал: {getBookingOwnerLabel(slotBooking, currentUserId, bookingOwner)}</p>
         </div>
       )}
 

@@ -43,7 +43,7 @@ export function getTimeFromDate(startsAt) {
 export function mapSupabaseBookingToUiBooking(booking) {
   const day = getDayKeyFromDate(booking.starts_at);
   const time = getTimeFromDate(booking.starts_at);
-  const owner = getProfileDisplayName(booking.profiles, 'Студент группы ФБИ-33');
+  const owner = getProfileDisplayName(booking.profiles, '');
 
   if (!day || !times.includes(time)) {
     return null;

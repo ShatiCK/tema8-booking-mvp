@@ -30,6 +30,7 @@ export default function App() {
     form,
     setForm,
     bookingOwner,
+    currentUserId,
     typeOptions,
     visibleResources,
     selectedResource,
@@ -121,6 +122,7 @@ export default function App() {
               form={form}
               setForm={setForm}
               bookingOwner={bookingOwner}
+              currentUserId={currentUserId}
               handleSubmit={handleSubmit}
               slotBooking={slotBooking}
               bookingError={bookingError}

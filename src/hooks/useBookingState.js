@@ -20,6 +20,8 @@ function getCreateBookingErrorMessage(error) {
   return error?.message ?? 'Не удалось создать бронь.';
 }
 
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 export default function useBookingState(user, authLoading, profile) {
   const {
     resources,
@@ -47,6 +49,7 @@ export default function useBookingState(user, authLoading, profile) {
   });
   const [bookingError, setBookingError] = useState('');
   const [cancelBookingError, setCancelBookingError] = useState('');
+  const currentUserId = user?.id ?? null;
   const bookingOwner = getProfileDisplayName(profile, 'Пользователь');
 
   const activeResources = useMemo(
@@ -65,7 +68,9 @@ export default function useBookingState(user, authLoading, profile) {
   const slotBooking = findBookingForSlot(bookings, selectedResource.id, selectedSlot.day, selectedSlot.time);
   const myBookings = user
     ? bookings.filter((booking) => booking.userId === user.id || booking.ownerId === user.id)
-    : bookings.filter((booking) => booking.owner === bookingOwner);
+    : isSupabaseConfigured
+      ? []
+      : bookings.filter((booking) => booking.owner === bookingOwner);
   const occupiedToday = bookings.length;
   const activeBookingsCount = bookings.length;
 
@@ -120,6 +125,11 @@ export default function useBookingState(user, authLoading, profile) {
 
     if (!dateTimeRange) {
       setBookingError('Не удалось создать бронь.');
+      return;
+    }
+
+    if (!uuidPattern.test(selectedResource.id)) {
+      setBookingError('Не удалось определить ресурс. Обновите страницу и выберите ресурс заново.');
       return;
     }
 
@@ -185,6 +195,7 @@ export default function useBookingState(user, authLoading, profile) {
     form,
     setForm,
     bookingOwner,
+    currentUserId,
     typeOptions,
     resourcesLoading,
     resourcesError,

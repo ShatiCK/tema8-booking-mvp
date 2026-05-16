@@ -22,20 +22,20 @@ export default function useBookings(user, authLoading) {
     }
 
     if (!user) {
-      setBookings(initialBookings);
+      setBookings([]);
       setError('');
       setLoading(false);
-      return { data: initialBookings, error: null };
+      return { data: [], error: null };
     }
 
     setLoading(true);
     const { data, error: bookingsError } = await getBookings();
 
     if (bookingsError) {
-      setBookings(initialBookings);
+      setBookings([]);
       setError(bookingsError.message);
       setLoading(false);
-      return { data: initialBookings, error: bookingsError };
+      return { data: [], error: bookingsError };
     }
 
     const uiBookings = (data ?? []).map(mapSupabaseBookingToUiBooking).filter(Boolean);

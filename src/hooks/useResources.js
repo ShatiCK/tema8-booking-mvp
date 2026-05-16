@@ -19,12 +19,20 @@ function getResourceIcon(resource) {
   return PackageCheck;
 }
 
+function getMockResourceByName(resource) {
+  return mockResources.find((mockResource) => mockResource.name === resource.name);
+}
+
 function mapResource(resource) {
+  const mockResource = getMockResourceByName(resource);
+
   return {
     ...resource,
+    legacyId: mockResource?.id,
     equipment: Array.isArray(resource.equipment) ? resource.equipment : [],
-    accent: resource.accent ?? '#64748b',
-    icon: getResourceIcon(resource),
+    accent: resource.accent ?? mockResource?.accent ?? '#64748b',
+    icon: mockResource?.icon ?? getResourceIcon(resource),
+    id: resource.id,
   };
 }
 
