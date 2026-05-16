@@ -22,7 +22,7 @@ function getBookingOwnerLabel(booking) {
   return 'Пользователь';
 }
 
-export default function BookingForm({ form, resource, selectedSlot, slotBooking, onChange, onSubmit, error }) {
+export default function BookingForm({ form, resource, selectedSlot, slotBooking, bookingOwner, onChange, onSubmit, error }) {
   const day = days.find((item) => item.key === selectedSlot.day);
 
   return (
@@ -61,11 +61,7 @@ export default function BookingForm({ form, resource, selectedSlot, slotBooking,
 
       <label>
         Кто бронирует
-        <input
-          value={form.owner}
-          onChange={(event) => onChange((current) => ({ ...current, owner: event.target.value }))}
-          placeholder="ФИО или группа"
-        />
+        <input value={bookingOwner} readOnly />
       </label>
 
       <label>
@@ -78,7 +74,7 @@ export default function BookingForm({ form, resource, selectedSlot, slotBooking,
         />
       </label>
 
-      <button className="primary-action" disabled={Boolean(slotBooking) || !form.title.trim() || !form.owner.trim()}>
+      <button className="primary-action" disabled={Boolean(slotBooking) || !form.title.trim()}>
         Забронировать
       </button>
       {error && <p>{error}</p>}

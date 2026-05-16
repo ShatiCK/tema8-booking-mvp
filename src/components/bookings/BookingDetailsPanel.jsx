@@ -6,6 +6,7 @@ export default function BookingDetailsPanel({
   selectedSlot,
   form,
   setForm,
+  bookingOwner,
   handleSubmit,
   slotBooking,
   bookingError,
@@ -25,6 +26,7 @@ export default function BookingDetailsPanel({
         resource={selectedResource}
         selectedSlot={selectedSlot}
         slotBooking={slotBooking}
+        bookingOwner={bookingOwner}
         onChange={setForm}
         onSubmit={handleSubmit}
         error={bookingError}

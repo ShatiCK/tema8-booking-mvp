@@ -1,7 +1,7 @@
 import { CalendarDays, UserRound } from 'lucide-react';
 import { days, resources } from '../../data/mockData';
 
-export default function MyBookings({ bookings, allBookings, owner, onOwnerChange, onCancel, cancelError }) {
+export default function MyBookings({ bookings, allBookings, owner, onCancel, cancelError }) {
   return (
     <section className="panel mine-panel">
       <div className="mine-header">
@@ -11,7 +11,7 @@ export default function MyBookings({ bookings, allBookings, owner, onOwnerChange
         </div>
         <label className="owner-filter">
           <UserRound size={17} />
-          <input value={owner} onChange={(event) => onOwnerChange(event.target.value)} />
+          <input value={owner} readOnly />
         </label>
       </div>
 
@@ -45,6 +45,7 @@ export default function MyBookings({ bookings, allBookings, owner, onOwnerChange
                   <p>
                     {resource?.name} · {resource?.location}
                   </p>
+                  <p>Кто забронировал: {booking.owner || owner}</p>
                 </div>
                 <button onClick={() => onCancel(booking.id)}>Отменить</button>
               </article>

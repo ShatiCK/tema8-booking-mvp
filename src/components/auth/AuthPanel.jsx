@@ -22,6 +22,7 @@ export default function AuthPanel({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [profileForm, setProfileForm] = useState(initialProfileForm);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [saveMessage, setSaveMessage] = useState('');
 
@@ -52,6 +53,28 @@ export default function AuthPanel({
     setProfileForm((current) => ({ ...current, [field]: value }));
   }
 
+  function resetProfileForm() {
+    setProfileForm({
+      display_name: profile?.display_name ?? '',
+      person_type: profile?.person_type ?? 'student',
+      group_name: profile?.group_name ?? '',
+      position: profile?.position ?? '',
+    });
+  }
+
+  function openProfileModal() {
+    setSaveError('');
+    setSaveMessage('');
+    resetProfileForm();
+    setIsProfileModalOpen(true);
+  }
+
+  function closeProfileModal() {
+    setSaveError('');
+    resetProfileForm();
+    setIsProfileModalOpen(false);
+  }
+
   async function handleProfileSubmit(event) {
     event.preventDefault();
     setSaveError('');
@@ -72,6 +95,7 @@ export default function AuthPanel({
     }
 
     setSaveMessage('Профиль сохранен.');
+    setIsProfileModalOpen(false);
   }
 
   return (
@@ -87,62 +111,88 @@ export default function AuthPanel({
         <>
           <p>Пользователь: {getProfileDisplayName(profile)}</p>
           <p>Права: {getProfileRoleLabel(profile)}</p>
-          <div className="panel-title">
-            <div>
-              <p className="eyebrow">Профиль пользователя</p>
-              <h2>Данные профиля</h2>
-            </div>
-          </div>
-          <form className="booking-form" onSubmit={handleProfileSubmit}>
-            <label>
-              Имя / отображаемое имя
-              <input
-                value={profileForm.display_name}
-                onChange={(event) => updateProfileField('display_name', event.target.value)}
-              />
-            </label>
-
-            <label>
-              Тип пользователя
-              <select
-                value={profileForm.person_type}
-                onChange={(event) => updateProfileField('person_type', event.target.value)}
-              >
-                <option value="student">Студент</option>
-                <option value="teacher">Преподаватель</option>
-                <option value="staff">Сотрудник</option>
-              </select>
-            </label>
-
-            {profileForm.person_type === 'student' && (
-              <label>
-                Группа
-                <input
-                  value={profileForm.group_name}
-                  onChange={(event) => updateProfileField('group_name', event.target.value)}
-                />
-              </label>
-            )}
-
-            {(profileForm.person_type === 'teacher' || profileForm.person_type === 'staff') && (
-              <label>
-                Должность
-                <input
-                  value={profileForm.position}
-                  onChange={(event) => updateProfileField('position', event.target.value)}
-                />
-              </label>
-            )}
-
-            <button className="primary-action" disabled={loading}>
-              Сохранить профиль
-            </button>
-          </form>
           {(profileError || saveError) && <p>{profileError || saveError}</p>}
           {saveMessage && <p>{saveMessage}</p>}
-          <button className="primary-action" onClick={onSignOut} disabled={loading}>
-            Выйти
-          </button>
+          <div className="account-actions">
+            <button className="primary-action" type="button" onClick={openProfileModal} disabled={loading}>
+              Редактировать профиль
+            </button>
+            <button className="primary-action" onClick={onSignOut} disabled={loading}>
+              Выйти
+            </button>
+          </div>
+          {isProfileModalOpen && (
+            <div className="modal-backdrop" onClick={closeProfileModal}>
+              <div
+                className="modal-card"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="profile-modal-title"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <button className="modal-close" type="button" onClick={closeProfileModal} aria-label="Закрыть">
+                  ×
+                </button>
+                <div className="panel-title">
+                  <div>
+                    <p className="eyebrow">Профиль пользователя</p>
+                    <h2 id="profile-modal-title">Редактирование профиля</h2>
+                  </div>
+                </div>
+                <form className="booking-form" onSubmit={handleProfileSubmit}>
+                  <label>
+                    Имя / отображаемое имя
+                    <input
+                      value={profileForm.display_name}
+                      onChange={(event) => updateProfileField('display_name', event.target.value)}
+                    />
+                  </label>
+
+                  <label>
+                    Тип пользователя
+                    <select
+                      value={profileForm.person_type}
+                      onChange={(event) => updateProfileField('person_type', event.target.value)}
+                    >
+                      <option value="student">Студент</option>
+                      <option value="teacher">Преподаватель</option>
+                      <option value="staff">Сотрудник</option>
+                    </select>
+                  </label>
+
+                  {profileForm.person_type === 'student' && (
+                    <label>
+                      Группа
+                      <input
+                        value={profileForm.group_name}
+                        onChange={(event) => updateProfileField('group_name', event.target.value)}
+                      />
+                    </label>
+                  )}
+
+                  {(profileForm.person_type === 'teacher' || profileForm.person_type === 'staff') && (
+                    <label>
+                      Должность
+                      <input
+                        value={profileForm.position}
+                        onChange={(event) => updateProfileField('position', event.target.value)}
+                      />
+                    </label>
+                  )}
+
+                  {saveError && <p>{saveError}</p>}
+                  <div className="modal-actions">
+                    <button className="secondary-action" type="button" onClick={closeProfileModal}>
+                      Отмена
+                    </button>
+                    <button className="primary-action" disabled={loading}>
+                      Сохранить
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
         </>
       ) : (
         <form className="booking-form" onSubmit={handleSignIn}>

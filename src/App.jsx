@@ -29,6 +29,7 @@ export default function App() {
     resources,
     form,
     setForm,
+    bookingOwner,
     typeOptions,
     visibleResources,
     selectedResource,
@@ -119,6 +120,7 @@ export default function App() {
               selectedSlot={selectedSlot}
               form={form}
               setForm={setForm}
+              bookingOwner={bookingOwner}
               handleSubmit={handleSubmit}
               slotBooking={slotBooking}
               bookingError={bookingError}
@@ -128,8 +130,7 @@ export default function App() {
           <MyBookings
             bookings={myBookings}
             allBookings={bookings}
-            owner={form.owner}
-            onOwnerChange={(owner) => setForm((current) => ({ ...current, owner }))}
+            owner={bookingOwner}
             onCancel={cancelBooking}
             cancelError={cancelBookingError}
           />

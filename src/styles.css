@@ -328,8 +328,13 @@ h2 {
 }
 
 .availability {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  align-self: center;
+  min-width: 76px;
   color: #64748b;
-  text-align: right;
+  text-align: center;
   font-size: 12px;
 }
 
@@ -457,6 +462,7 @@ label {
 }
 
 input,
+select,
 textarea {
   width: 100%;
   border: 1px solid #d6e0ea;
@@ -471,12 +477,14 @@ textarea {
 }
 
 input:focus,
+select:focus,
 textarea:focus {
   border-color: #2563eb;
   outline: 3px solid rgba(37, 99, 235, 0.14);
 }
 
 .primary-action,
+.secondary-action,
 .booking-item button {
   border: 0;
   border-radius: 8px;
@@ -493,6 +501,63 @@ textarea:focus {
   cursor: not-allowed;
   color: #8290a0;
   background: #e6ebf0;
+}
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.account-actions .primary-action {
+  flex: 1 1 180px;
+}
+
+.secondary-action {
+  color: #334155;
+  background: #e8eef4;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.42);
+}
+
+.modal-card {
+  position: relative;
+  width: min(100%, 480px);
+  max-height: min(720px, 92vh);
+  overflow: auto;
+  border: 1px solid #d7e0e8;
+  border-radius: 8px;
+  padding: 20px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  color: #475569;
+  background: #eef3f6;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .mine-panel {
@@ -572,6 +637,70 @@ textarea:focus {
   background: #fff0f0;
 }
 
+.admin-list {
+  gap: 12px;
+}
+
+.admin-item-main {
+  min-width: 0;
+}
+
+.admin-resource-item,
+.admin-booking-item {
+  align-items: center;
+}
+
+.admin-resource-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(96px, 120px) minmax(112px, 132px);
+}
+
+.admin-booking-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+}
+
+.admin-resource-meta,
+.admin-booking-user {
+  min-height: 54px;
+}
+
+.admin-booking-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-content: end;
+  gap: 12px;
+}
+
+.admin-item-button,
+.admin-refresh-button,
+.admin-danger-button {
+  border: 0;
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-weight: 800;
+}
+
+.admin-item-button {
+  justify-self: center;
+  width: 100%;
+  color: #334155;
+  background: #eef3f6;
+}
+
+.admin-refresh-button {
+  margin: 0 0 14px;
+  color: #334155;
+  background: #e8eef4;
+}
+
+.admin-danger-button {
+  color: #a03a3a;
+  background: #fff0f0;
+}
+
 .empty-state {
   min-height: 260px;
   display: grid;
@@ -634,5 +763,24 @@ textarea:focus {
 
   .segmented button {
     flex-basis: calc(50% - 4px);
+  }
+
+  .admin-resource-item,
+  .admin-booking-item,
+  .admin-booking-side {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+  }
+
+  .admin-resource-meta,
+  .admin-booking-user {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .admin-item-button,
+  .admin-danger-button {
+    justify-self: start;
+    width: auto;
   }
 }

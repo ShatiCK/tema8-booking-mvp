@@ -43,11 +43,11 @@ export default function useBookingState(user, authLoading, profile) {
   const [bookings, setBookings] = useState(() => (isSupabaseConfigured ? [] : initialBookings));
   const [form, setForm] = useState({
     title: '',
-    owner: 'Студент группы ФБИ-33',
     comment: '',
   });
   const [bookingError, setBookingError] = useState('');
   const [cancelBookingError, setCancelBookingError] = useState('');
+  const bookingOwner = getProfileDisplayName(profile, 'Пользователь');
 
   const activeResources = useMemo(
     () => resources.filter((resource) => resource.is_active !== false),
@@ -65,7 +65,7 @@ export default function useBookingState(user, authLoading, profile) {
   const slotBooking = findBookingForSlot(bookings, selectedResource.id, selectedSlot.day, selectedSlot.time);
   const myBookings = user
     ? bookings.filter((booking) => booking.userId === user.id || booking.ownerId === user.id)
-    : bookings.filter((booking) => booking.owner === form.owner);
+    : bookings.filter((booking) => booking.owner === bookingOwner);
   const occupiedToday = bookings.length;
   const activeBookingsCount = bookings.length;
 
@@ -79,16 +79,6 @@ export default function useBookingState(user, authLoading, profile) {
     setBookings(loadedBookings);
   }, [loadedBookings]);
 
-  useEffect(() => {
-    if (!profile) {
-      return;
-    }
-
-    const profileOwner = getProfileDisplayName(profile, 'Пользователь');
-
-    setForm((current) => ({ ...current, owner: profileOwner }));
-  }, [profile]);
-
   function selectResource(resourceId) {
     setSelectedResourceId(resourceId);
     const firstFreeSlot = findFirstFreeSlot(resourceId, bookings);
@@ -99,7 +89,7 @@ export default function useBookingState(user, authLoading, profile) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (slotBooking || !form.title.trim() || !form.owner.trim()) {
+    if (slotBooking || !form.title.trim()) {
       return;
     }
 
@@ -111,7 +101,7 @@ export default function useBookingState(user, authLoading, profile) {
       day: selectedSlot.day,
       time: selectedSlot.time,
       title: form.title.trim(),
-      owner: form.owner.trim(),
+      owner: bookingOwner,
     };
 
     if (!isSupabaseConfigured) {
@@ -194,6 +184,7 @@ export default function useBookingState(user, authLoading, profile) {
     resources,
     form,
     setForm,
+    bookingOwner,
     typeOptions,
     resourcesLoading,
     resourcesError,

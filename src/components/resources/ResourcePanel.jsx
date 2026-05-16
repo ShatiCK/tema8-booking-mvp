@@ -27,7 +27,7 @@ export default function ResourcePanel({
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Поиск по названию или оснащению"
+          placeholder="Поиск ресурса"
         />
       </div>
 

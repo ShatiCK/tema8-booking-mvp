@@ -8,7 +8,7 @@ export default function Sidebar({ activeTab, setActiveTab, occupiedToday, isAdmi
           <Building2 size={22} />
         </div>
         <div>
-          <strong>Tema8 Booking</strong>
+          <strong>CampusReserve</strong>
           <span>система бронирования</span>
         </div>
       </div>

@@ -184,20 +184,20 @@ export default function AdminPage({
       ) : resources.length === 0 ? (
         <p>Ресурсы не найдены.</p>
       ) : (
-        <div className="booking-list">
+        <div className="booking-list admin-list">
           {statusError && <p>{statusError}</p>}
           {resources.map((resource) => (
-            <article className="booking-item" key={resource.id}>
-              <div>
+            <article className="booking-item admin-resource-item" key={resource.id}>
+              <div className="admin-item-main">
                 <span className="booking-date">{resource.type}</span>
                 <h3>{resource.name}</h3>
                 <p>{resource.location}</p>
               </div>
-              <div className="availability">
+              <div className="availability admin-resource-meta">
                 <b>{resource.capacity ?? '—'}</b>
                 {resource.is_active === false ? 'неактивен' : 'активен'}
               </div>
-              <button onClick={() => handleToggleStatus(resource)}>
+              <button className="admin-item-button" onClick={() => handleToggleStatus(resource)}>
                 {resource.is_active === false ? 'Включить' : 'Отключить'}
               </button>
             </article>
@@ -212,7 +212,7 @@ export default function AdminPage({
         </div>
       </div>
 
-      <button type="button" onClick={onRefreshAdminBookings}>
+      <button className="secondary-action admin-refresh-button" type="button" onClick={onRefreshAdminBookings}>
         Обновить бронирования
       </button>
 
@@ -223,11 +223,11 @@ export default function AdminPage({
       ) : adminBookings.length === 0 ? (
         <p>Бронирования не найдены.</p>
       ) : (
-        <div className="booking-list">
+        <div className="booking-list admin-list">
           {cancelBookingError && <p>{cancelBookingError}</p>}
           {adminBookings.map((booking) => (
-            <article className="booking-item" key={booking.id}>
-              <div>
+            <article className="booking-item admin-booking-item" key={booking.id}>
+              <div className="admin-item-main">
                 <span className="booking-date">{bookingStatusLabels[booking.status] ?? booking.status}</span>
                 <h3>{booking.title}</h3>
                 <p>{getBookingResourceLabel(booking)}</p>
@@ -236,13 +236,17 @@ export default function AdminPage({
                   {new Date(booking.ends_at).toLocaleString('ru-RU')}
                 </p>
               </div>
-              <div className="availability">
-                <b>{getBookingUserLabel(booking)}</b>
-                {booking.resources?.type ?? ''}
+              <div className="admin-booking-side">
+                <div className="availability admin-booking-user">
+                  <b>{getBookingUserLabel(booking)}</b>
+                  {booking.resources?.type ?? ''}
+                </div>
+                {booking.status === 'active' && (
+                  <button className="admin-danger-button" onClick={() => handleCancelBooking(booking.id)}>
+                    Отменить
+                  </button>
+                )}
               </div>
-              {booking.status === 'active' && (
-                <button onClick={() => handleCancelBooking(booking.id)}>Отменить</button>
-              )}
             </article>
           ))}
         </div>
