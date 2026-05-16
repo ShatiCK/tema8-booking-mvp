@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Settings2 } from 'lucide-react';
-import BookingForm from './components/bookings/BookingForm';
+import BookingDetailsPanel from './components/bookings/BookingDetailsPanel';
 import MyBookings from './components/bookings/MyBookings';
 import CalendarPanel from './components/calendar/CalendarPanel';
 import Sidebar from './components/layout/Sidebar';
@@ -91,24 +90,14 @@ export default function App() {
               setSelectedSlot={setSelectedSlot}
             />
 
-            <section className="panel form-panel">
-              <div className="panel-title">
-                <div>
-                  <p className="eyebrow">Новая бронь</p>
-                  <h2>Детали заявки</h2>
-                </div>
-                <Settings2 size={18} />
-              </div>
-
-              <BookingForm
-                form={form}
-                resource={selectedResource}
-                selectedSlot={selectedSlot}
-                slotBooking={slotBooking}
-                onChange={setForm}
-                onSubmit={handleSubmit}
-              />
-            </section>
+            <BookingDetailsPanel
+              selectedResource={selectedResource}
+              selectedSlot={selectedSlot}
+              form={form}
+              setForm={setForm}
+              handleSubmit={handleSubmit}
+              slotBooking={slotBooking}
+            />
           </div>
         ) : (
           <MyBookings
