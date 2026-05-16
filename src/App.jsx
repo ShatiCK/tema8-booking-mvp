@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Clock3, Settings2 } from 'lucide-react';
+import { Settings2 } from 'lucide-react';
 import BookingForm from './components/bookings/BookingForm';
 import MyBookings from './components/bookings/MyBookings';
-import CalendarGrid from './components/calendar/CalendarGrid';
+import CalendarPanel from './components/calendar/CalendarPanel';
 import Sidebar from './components/layout/Sidebar';
 import Topbar from './components/layout/Topbar';
 import ResourcePanel from './components/resources/ResourcePanel';
@@ -84,25 +84,12 @@ export default function App() {
               bookings={bookings}
             />
 
-            <section className="panel calendar-panel">
-              <div className="panel-title">
-                <div>
-                  <p className="eyebrow">Расписание</p>
-                  <h2>{selectedResource.name}</h2>
-                </div>
-                <div className="mini-meta">
-                  <Clock3 size={16} />
-                  09:00-18:00
-                </div>
-              </div>
-
-              <CalendarGrid
-                bookings={bookings}
-                resource={selectedResource}
-                selectedSlot={selectedSlot}
-                onSelect={setSelectedSlot}
-              />
-            </section>
+            <CalendarPanel
+              selectedResource={selectedResource}
+              bookings={bookings}
+              selectedSlot={selectedSlot}
+              setSelectedSlot={setSelectedSlot}
+            />
 
             <section className="panel form-panel">
               <div className="panel-title">
