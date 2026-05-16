@@ -1,7 +1,7 @@
 import { Check, X } from 'lucide-react';
 import { days } from '../../data/mockData';
 
-export default function BookingForm({ form, resource, selectedSlot, slotBooking, onChange, onSubmit }) {
+export default function BookingForm({ form, resource, selectedSlot, slotBooking, onChange, onSubmit, error }) {
   const day = days.find((item) => item.key === selectedSlot.day);
 
   return (
@@ -60,6 +60,7 @@ export default function BookingForm({ form, resource, selectedSlot, slotBooking,
       <button className="primary-action" disabled={Boolean(slotBooking) || !form.title.trim() || !form.owner.trim()}>
         Забронировать
       </button>
+      {error && <p>{error}</p>}
     </form>
   );
 }

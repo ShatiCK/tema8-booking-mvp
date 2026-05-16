@@ -1,23 +1,40 @@
 import { useEffect, useMemo, useState } from 'react';
+import { cancelBooking as cancelBookingRequest, createBooking } from '../api/bookingsApi';
 import { initialBookings, resources as mockResources, typeOptions } from '../data/mockData';
+import { isSupabaseConfigured } from '../lib/supabaseClient';
+import { createBookingDateTimeRange, mapSupabaseBookingToUiBooking } from '../utils/bookingDateUtils';
 import { filterResources, findBookingForSlot, findFirstFreeSlot } from '../utils/bookingUtils';
 import useBookings from './useBookings';
 import useResources from './useResources';
 
-export default function useBookingState() {
+function getCreateBookingErrorMessage(error) {
+  if (
+    error?.code === '23P01' ||
+    error?.message?.includes('bookings_no_active_overlap') ||
+    error?.message?.includes('no_overlapping_bookings')
+  ) {
+    return 'Это время уже занято. Выберите другой слот.';
+  }
+
+  return error?.message ?? 'Не удалось создать бронь.';
+}
+
+export default function useBookingState(user, authLoading) {
   const { resources, loading: resourcesLoading, error: resourcesError } = useResources();
-  const { bookings: loadedBookings, loading: bookingsLoading, error: bookingsError } = useBookings();
+  const { bookings: loadedBookings, loading: bookingsLoading, error: bookingsError } = useBookings(user, authLoading);
   const [activeTab, setActiveTab] = useState('booking');
   const [typeFilter, setTypeFilter] = useState('Все');
   const [query, setQuery] = useState('');
   const [selectedResourceId, setSelectedResourceId] = useState(mockResources[0].id);
   const [selectedSlot, setSelectedSlot] = useState({ day: 'wed', time: '10:30' });
-  const [bookings, setBookings] = useState(initialBookings);
+  const [bookings, setBookings] = useState(() => (isSupabaseConfigured ? [] : initialBookings));
   const [form, setForm] = useState({
     title: '',
     owner: 'Студент группы ИС-21',
     comment: '',
   });
+  const [bookingError, setBookingError] = useState('');
+  const [cancelBookingError, setCancelBookingError] = useState('');
 
   const visibleResources = useMemo(() => filterResources(resources, typeFilter, query), [resources, typeFilter, query]);
 
@@ -26,7 +43,9 @@ export default function useBookingState() {
     [resources, selectedResourceId],
   );
   const slotBooking = findBookingForSlot(bookings, selectedResource.id, selectedSlot.day, selectedSlot.time);
-  const myBookings = bookings.filter((booking) => booking.owner === form.owner);
+  const myBookings = user
+    ? bookings.filter((booking) => booking.userId === user.id || booking.ownerId === user.id)
+    : bookings.filter((booking) => booking.owner === form.owner);
   const occupiedToday = bookings.length;
   const activeBookingsCount = bookings.length;
 
@@ -48,28 +67,82 @@ export default function useBookingState() {
     }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     if (slotBooking || !form.title.trim() || !form.owner.trim()) {
       return;
     }
 
-    setBookings((current) => [
-      ...current,
-      {
-        id: `b-${Date.now()}`,
-        resourceId: selectedResource.id,
-        day: selectedSlot.day,
-        time: selectedSlot.time,
-        title: form.title.trim(),
-        owner: form.owner.trim(),
-      },
-    ]);
+    setBookingError('');
+
+    const localBooking = {
+      id: `b-${Date.now()}`,
+      resourceId: selectedResource.id,
+      day: selectedSlot.day,
+      time: selectedSlot.time,
+      title: form.title.trim(),
+      owner: form.owner.trim(),
+    };
+
+    if (!isSupabaseConfigured) {
+      setBookings((current) => [...current, localBooking]);
+      setForm((current) => ({ ...current, title: '', comment: '' }));
+      setActiveTab('mine');
+      return;
+    }
+
+    if (!user) {
+      setBookingError('Войдите в аккаунт, чтобы создать бронь.');
+      return;
+    }
+
+    const dateTimeRange = createBookingDateTimeRange(selectedSlot.day, selectedSlot.time);
+
+    if (!dateTimeRange) {
+      setBookingError('Не удалось создать бронь.');
+      return;
+    }
+
+    const { data, error } = await createBooking({
+      resourceId: selectedResource.id,
+      userId: user.id,
+      title: form.title.trim(),
+      purpose: form.comment.trim(),
+      startsAt: dateTimeRange.startsAt,
+      endsAt: dateTimeRange.endsAt,
+    });
+
+    if (error) {
+      setBookingError(getCreateBookingErrorMessage(error));
+      return;
+    }
+
+    const createdBooking = mapSupabaseBookingToUiBooking(data) ?? localBooking;
+    setBookings((current) => [...current, createdBooking]);
     setForm((current) => ({ ...current, title: '', comment: '' }));
     setActiveTab('mine');
   }
 
-  function cancelBooking(bookingId) {
+  async function cancelBooking(bookingId) {
+    setCancelBookingError('');
+
+    if (!isSupabaseConfigured) {
+      setBookings((current) => current.filter((booking) => booking.id !== bookingId));
+      return;
+    }
+
+    if (!user) {
+      setCancelBookingError('Не удалось отменить бронь. Можно отменять только свои бронирования.');
+      return;
+    }
+
+    const { error } = await cancelBookingRequest(bookingId);
+
+    if (error) {
+      setCancelBookingError('Не удалось отменить бронь. Можно отменять только свои бронирования.');
+      return;
+    }
+
     setBookings((current) => current.filter((booking) => booking.id !== bookingId));
   }
 
@@ -90,6 +163,8 @@ export default function useBookingState() {
     resourcesError,
     bookingsLoading,
     bookingsError,
+    bookingError,
+    cancelBookingError,
     visibleResources,
     selectedResource,
     slotBooking,

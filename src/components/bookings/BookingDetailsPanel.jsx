@@ -8,6 +8,7 @@ export default function BookingDetailsPanel({
   setForm,
   handleSubmit,
   slotBooking,
+  bookingError,
 }) {
   return (
     <section className="panel form-panel">
@@ -26,6 +27,7 @@ export default function BookingDetailsPanel({
         slotBooking={slotBooking}
         onChange={setForm}
         onSubmit={handleSubmit}
+        error={bookingError}
       />
     </section>
   );

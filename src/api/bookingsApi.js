@@ -5,15 +5,31 @@ export async function getBookings() {
     return { data: [], error: getSupabaseConfigError() };
   }
 
-  return supabase.from('bookings').select('*').eq('status', 'active').order('starts_at', { ascending: true });
+  return supabase
+    .from('bookings')
+    .select('*, profiles(full_name)')
+    .eq('status', 'active')
+    .order('starts_at', { ascending: true });
 }
 
-export async function createBooking(booking) {
+export async function createBooking({ resourceId, userId, title, purpose, startsAt, endsAt }) {
   if (!supabase) {
     return { data: null, error: getSupabaseConfigError() };
   }
 
-  return supabase.from('bookings').insert(booking).select().single();
+  return supabase
+    .from('bookings')
+    .insert({
+      resource_id: resourceId,
+      user_id: userId,
+      title,
+      purpose,
+      starts_at: startsAt,
+      ends_at: endsAt,
+      status: 'active',
+    })
+    .select()
+    .single();
 }
 
 export async function cancelBooking(id) {
@@ -21,5 +37,13 @@ export async function cancelBooking(id) {
     return { data: null, error: getSupabaseConfigError() };
   }
 
-  return supabase.from('bookings').delete().eq('id', id).select().single();
+  return supabase
+    .from('bookings')
+    .update({
+      status: 'cancelled',
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id)
+    .select()
+    .single();
 }

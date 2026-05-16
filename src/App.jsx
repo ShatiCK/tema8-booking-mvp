@@ -29,10 +29,12 @@ export default function App() {
     myBookings,
     occupiedToday,
     activeBookingsCount,
+    bookingError,
+    cancelBookingError,
     selectResource,
     handleSubmit,
     cancelBooking,
-  } = useBookingState();
+  } = useBookingState(auth.user, auth.loading);
 
   return (
     <main className="app-shell">
@@ -77,6 +79,7 @@ export default function App() {
               setForm={setForm}
               handleSubmit={handleSubmit}
               slotBooking={slotBooking}
+              bookingError={bookingError}
             />
           </div>
         ) : (
@@ -86,6 +89,7 @@ export default function App() {
             owner={form.owner}
             onOwnerChange={(owner) => setForm((current) => ({ ...current, owner }))}
             onCancel={cancelBooking}
+            cancelError={cancelBookingError}
           />
         )}
       </section>

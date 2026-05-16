@@ -1,27 +1,32 @@
 import { useEffect, useState } from 'react';
-import { getCurrentUser } from '../api/authApi';
 import { getBookings } from '../api/bookingsApi';
 import { initialBookings } from '../data/mockData';
+import { isSupabaseConfigured } from '../lib/supabaseClient';
 import { mapSupabaseBookingToUiBooking } from '../utils/bookingDateUtils';
 
-export default function useBookings() {
-  const [bookings, setBookings] = useState(initialBookings);
-  const [loading, setLoading] = useState(true);
+export default function useBookings(user, authLoading) {
+  const [bookings, setBookings] = useState(() => (isSupabaseConfigured ? [] : initialBookings));
+  const [loading, setLoading] = useState(isSupabaseConfigured);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
 
     async function loadBookings() {
-      const { data: userData, error: userError } = await getCurrentUser();
-
-      if (!active) {
+      if (!isSupabaseConfigured) {
+        setBookings(initialBookings);
+        setLoading(false);
         return;
       }
 
-      if (userError || !userData?.user) {
+      if (authLoading) {
+        setLoading(true);
+        return;
+      }
+
+      if (!user) {
         setBookings(initialBookings);
-        setError(userError?.message ?? '');
+        setError('');
         setLoading(false);
         return;
       }
@@ -50,7 +55,7 @@ export default function useBookings() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [authLoading, user]);
 
   return {
     bookings,
