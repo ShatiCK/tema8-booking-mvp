@@ -30,7 +30,7 @@ export default function useBookingState(user, authLoading) {
   const [bookings, setBookings] = useState(() => (isSupabaseConfigured ? [] : initialBookings));
   const [form, setForm] = useState({
     title: '',
-    owner: 'Студент группы ИС-21',
+    owner: 'Студент группы ФБИ-33',
     comment: '',
   });
   const [bookingError, setBookingError] = useState('');
