@@ -39,7 +39,6 @@ export default function useBookings(user, authLoading) {
     }
 
     const uiBookings = (data ?? []).map(mapSupabaseBookingToUiBooking).filter(Boolean);
-    console.log('Supabase bookings loaded:', data?.length ?? 0, 'mapped:', uiBookings.length);
     setBookings(uiBookings);
     setError('');
     setLoading(false);

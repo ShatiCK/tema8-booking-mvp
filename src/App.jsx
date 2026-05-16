@@ -47,7 +47,7 @@ export default function App() {
     selectResource,
     handleSubmit,
     cancelBooking,
-  } = useBookingState(auth.user, auth.loading);
+  } = useBookingState(auth.user, auth.loading, profile.profile);
 
   useEffect(() => {
     if (activeTab === 'admin') {
@@ -68,11 +68,14 @@ export default function App() {
         <Topbar activeBookingsCount={activeBookingsCount} />
         <AuthPanel
           user={auth.user}
-          loading={auth.loading}
+          profile={profile.profile}
+          loading={auth.loading || profile.loading}
           error={auth.error}
+          profileError={profile.error}
           onSignIn={auth.signIn}
           onSignUp={auth.signUp}
           onSignOut={auth.signOut}
+          onUpdateProfile={profile.updateProfile}
         />
 
         {activeTab === 'admin' ? (

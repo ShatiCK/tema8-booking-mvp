@@ -1,6 +1,27 @@
 import { Check, X } from 'lucide-react';
 import { days } from '../../data/mockData';
 
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function getBookingOwnerLabel(booking) {
+  const owner = booking?.owner?.trim();
+  const fullName = booking?.fullName?.trim();
+
+  if (owner && !uuidPattern.test(owner)) {
+    return owner;
+  }
+
+  if (fullName) {
+    return fullName;
+  }
+
+  if (booking?.hasProfile || booking?.ownerId || booking?.userId) {
+    return 'Студент группы ФБИ-33';
+  }
+
+  return 'Пользователь';
+}
+
 export default function BookingForm({ form, resource, selectedSlot, slotBooking, onChange, onSubmit, error }) {
   const day = days.find((item) => item.key === selectedSlot.day);
 
@@ -20,7 +41,7 @@ export default function BookingForm({ form, resource, selectedSlot, slotBooking,
         <div className="busy-details">
           <span>Текущая бронь</span>
           <strong>{slotBooking.title}</strong>
-          <p>{slotBooking.owner}</p>
+          <p>Кто забронировал: {getBookingOwnerLabel(slotBooking)}</p>
         </div>
       )}
 

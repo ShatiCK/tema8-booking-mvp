@@ -7,7 +7,7 @@ export async function getBookings() {
 
   return supabase
     .from('bookings')
-    .select('*, profiles(full_name)')
+    .select('*, profiles(id, full_name, display_name, person_type, group_name, position, role)')
     .eq('status', 'active')
     .order('starts_at', { ascending: true });
 }
@@ -20,7 +20,7 @@ export async function getAllBookings() {
   const result = await supabase
     .from('bookings')
     .select(
-      'id, resource_id, user_id, title, purpose, starts_at, ends_at, status, created_at, updated_at, resources(name, type, location), profiles(full_name, role)',
+      'id, resource_id, user_id, title, purpose, starts_at, ends_at, status, created_at, updated_at, resources(name, type, location), profiles(id, full_name, display_name, person_type, group_name, position, role)',
     )
     .order('starts_at', { ascending: false });
 

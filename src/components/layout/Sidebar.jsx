@@ -9,7 +9,7 @@ export default function Sidebar({ activeTab, setActiveTab, occupiedToday, isAdmi
         </div>
         <div>
           <strong>Tema8 Booking</strong>
-          <span>учебный MVP</span>
+          <span>система бронирования</span>
         </div>
       </div>
 
@@ -33,7 +33,7 @@ export default function Sidebar({ activeTab, setActiveTab, occupiedToday, isAdmi
       <section className="side-summary">
         <span>Занято в расписании</span>
         <strong>{occupiedToday}</strong>
-        <p>Данные загружаются из Supabase.</p>
+        <p>Активные бронирования в текущем расписании.</p>
       </section>
     </aside>
   );

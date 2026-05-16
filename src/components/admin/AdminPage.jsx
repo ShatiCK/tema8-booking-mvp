@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getProfileDisplayName } from '../../utils/profileDisplay';
 
 const initialForm = {
   name: '',
@@ -8,6 +9,24 @@ const initialForm = {
   equipment: '',
   description: '',
 };
+
+const bookingStatusLabels = {
+  active: 'Активна',
+  cancelled: 'Отменена',
+  completed: 'Завершена',
+};
+
+function getBookingUserLabel(booking) {
+  if (!booking.profiles) {
+    return 'Пользователь не найден';
+  }
+
+  return getProfileDisplayName(booking.profiles, 'Пользователь');
+}
+
+function getBookingResourceLabel(booking) {
+  return booking.resources?.name ?? 'Ресурс не найден';
+}
 
 export default function AdminPage({
   resources,
@@ -103,12 +122,12 @@ export default function AdminPage({
 
       <form className="booking-form" onSubmit={handleSubmit}>
         <label>
-          name
+          Название ресурса
           <input value={form.name} onChange={(event) => updateField('name', event.target.value)} required />
         </label>
 
         <label>
-          type
+          Тип ресурса
           <select value={form.type} onChange={(event) => updateField('type', event.target.value)}>
             <option value="Кабинет">Кабинет</option>
             <option value="Комната">Комната</option>
@@ -117,12 +136,12 @@ export default function AdminPage({
         </label>
 
         <label>
-          location
+          Расположение
           <input value={form.location} onChange={(event) => updateField('location', event.target.value)} />
         </label>
 
         <label>
-          capacity
+          Вместимость / количество
           <input
             value={form.capacity}
             onChange={(event) => updateField('capacity', event.target.value)}
@@ -132,12 +151,12 @@ export default function AdminPage({
         </label>
 
         <label>
-          equipment
+          Оснащение
           <input value={form.equipment} onChange={(event) => updateField('equipment', event.target.value)} />
         </label>
 
         <label>
-          description
+          Описание
           <textarea
             value={form.description}
             onChange={(event) => updateField('description', event.target.value)}
@@ -209,16 +228,16 @@ export default function AdminPage({
           {adminBookings.map((booking) => (
             <article className="booking-item" key={booking.id}>
               <div>
-                <span className="booking-date">{booking.status}</span>
+                <span className="booking-date">{bookingStatusLabels[booking.status] ?? booking.status}</span>
                 <h3>{booking.title}</h3>
-                <p>{booking.resources?.name ?? booking.resource_id}</p>
+                <p>{getBookingResourceLabel(booking)}</p>
                 <p>
                   {new Date(booking.starts_at).toLocaleString('ru-RU')} —{' '}
                   {new Date(booking.ends_at).toLocaleString('ru-RU')}
                 </p>
               </div>
               <div className="availability">
-                <b>{booking.profiles?.full_name ?? booking.user_id}</b>
+                <b>{getBookingUserLabel(booking)}</b>
                 {booking.resources?.type ?? ''}
               </div>
               {booking.status === 'active' && (

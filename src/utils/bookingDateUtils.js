@@ -1,4 +1,5 @@
 import { days, times } from '../data/mockData';
+import { getProfileDisplayName } from './profileDisplay';
 
 export const APP_TIME_ZONE = 'Asia/Novosibirsk';
 const BOOKING_YEAR = 2026;
@@ -42,6 +43,7 @@ export function getTimeFromDate(startsAt) {
 export function mapSupabaseBookingToUiBooking(booking) {
   const day = getDayKeyFromDate(booking.starts_at);
   const time = getTimeFromDate(booking.starts_at);
+  const owner = getProfileDisplayName(booking.profiles, 'Студент группы ФБИ-33');
 
   if (!day || !times.includes(time)) {
     return null;
@@ -55,7 +57,10 @@ export function mapSupabaseBookingToUiBooking(booking) {
     day,
     time,
     title: booking.title,
-    owner: booking.profiles?.full_name || booking.user_id || 'Пользователь',
+    fullName: booking.profiles?.full_name?.trim() ?? '',
+    displayName: booking.profiles?.display_name?.trim() ?? '',
+    hasProfile: Boolean(booking.profiles),
+    owner,
   };
 }
 

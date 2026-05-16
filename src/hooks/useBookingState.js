@@ -4,6 +4,7 @@ import { initialBookings, resources as mockResources, typeOptions } from '../dat
 import { isSupabaseConfigured } from '../lib/supabaseClient';
 import { createBookingDateTimeRange } from '../utils/bookingDateUtils';
 import { filterResources, findBookingForSlot, findFirstFreeSlot } from '../utils/bookingUtils';
+import { getProfileDisplayName } from '../utils/profileDisplay';
 import useBookings from './useBookings';
 import useResources from './useResources';
 
@@ -19,7 +20,7 @@ function getCreateBookingErrorMessage(error) {
   return error?.message ?? 'Не удалось создать бронь.';
 }
 
-export default function useBookingState(user, authLoading) {
+export default function useBookingState(user, authLoading, profile) {
   const {
     resources,
     loading: resourcesLoading,
@@ -77,6 +78,16 @@ export default function useBookingState(user, authLoading) {
   useEffect(() => {
     setBookings(loadedBookings);
   }, [loadedBookings]);
+
+  useEffect(() => {
+    if (!profile) {
+      return;
+    }
+
+    const profileOwner = getProfileDisplayName(profile, 'Пользователь');
+
+    setForm((current) => ({ ...current, owner: profileOwner }));
+  }, [profile]);
 
   function selectResource(resourceId) {
     setSelectedResourceId(resourceId);
