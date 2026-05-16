@@ -1,12 +1,15 @@
+import AuthPanel from './components/auth/AuthPanel';
 import BookingDetailsPanel from './components/bookings/BookingDetailsPanel';
 import MyBookings from './components/bookings/MyBookings';
 import CalendarPanel from './components/calendar/CalendarPanel';
 import Sidebar from './components/layout/Sidebar';
 import Topbar from './components/layout/Topbar';
 import ResourcePanel from './components/resources/ResourcePanel';
+import useAuth from './hooks/useAuth';
 import useBookingState from './hooks/useBookingState';
 
 export default function App() {
+  const auth = useAuth();
   const {
     activeTab,
     setActiveTab,
@@ -37,6 +40,14 @@ export default function App() {
 
       <section className="workspace">
         <Topbar activeBookingsCount={activeBookingsCount} />
+        <AuthPanel
+          user={auth.user}
+          loading={auth.loading}
+          error={auth.error}
+          onSignIn={auth.signIn}
+          onSignUp={auth.signUp}
+          onSignOut={auth.signOut}
+        />
 
         {activeTab === 'booking' ? (
           <div className="booking-layout">
