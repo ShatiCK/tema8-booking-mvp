@@ -4,6 +4,7 @@ import BookingForm from './components/bookings/BookingForm';
 import MyBookings from './components/bookings/MyBookings';
 import CalendarGrid from './components/calendar/CalendarGrid';
 import Sidebar from './components/layout/Sidebar';
+import Topbar from './components/layout/Topbar';
 import ResourceCard from './components/resources/ResourceCard';
 import { initialBookings, resources, typeOptions } from './data/mockData';
 import { filterResources, findBookingForSlot, findFirstFreeSlot } from './utils/bookingUtils';
@@ -27,6 +28,7 @@ export default function App() {
   const slotBooking = findBookingForSlot(bookings, selectedResource.id, selectedSlot.day, selectedSlot.time);
   const myBookings = bookings.filter((booking) => booking.owner === form.owner);
   const occupiedToday = bookings.filter((booking) => booking.day === 'wed').length;
+  const activeBookingsCount = bookings.length;
 
   function selectResource(resourceId) {
     setSelectedResourceId(resourceId);
@@ -66,16 +68,7 @@ export default function App() {
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} occupiedToday={occupiedToday} />
 
       <section className="workspace">
-        <header className="topbar">
-          <div>
-            <p className="eyebrow">Сервис бронирования</p>
-            <h1>Кабинеты, комнаты и оборудование</h1>
-          </div>
-          <div className="status-pill">
-            <span className="dot"></span>
-            {bookings.length} активных броней
-          </div>
-        </header>
+        <Topbar activeBookingsCount={activeBookingsCount} />
 
         {activeTab === 'booking' ? (
           <div className="booking-layout">
