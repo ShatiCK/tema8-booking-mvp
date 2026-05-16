@@ -5,7 +5,7 @@ export async function getResources() {
     return { data: [], error: getSupabaseConfigError() };
   }
 
-  return supabase.from('resources').select('*').order('name', { ascending: true });
+  return supabase.from('resources').select('*').eq('is_active', true).order('name', { ascending: true });
 }
 
 export async function createResource(resource) {

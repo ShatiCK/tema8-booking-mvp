@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react';
-import { initialBookings, resources, typeOptions } from '../data/mockData';
+import { useEffect, useMemo, useState } from 'react';
+import { initialBookings, resources as mockResources, typeOptions } from '../data/mockData';
 import { filterResources, findBookingForSlot, findFirstFreeSlot } from '../utils/bookingUtils';
+import useResources from './useResources';
 
 export default function useBookingState() {
+  const { resources, loading: resourcesLoading, error: resourcesError } = useResources();
   const [activeTab, setActiveTab] = useState('booking');
   const [typeFilter, setTypeFilter] = useState('Все');
   const [query, setQuery] = useState('');
-  const [selectedResourceId, setSelectedResourceId] = useState(resources[0].id);
+  const [selectedResourceId, setSelectedResourceId] = useState(mockResources[0].id);
   const [selectedSlot, setSelectedSlot] = useState({ day: 'wed', time: '10:30' });
   const [bookings, setBookings] = useState(initialBookings);
   const [form, setForm] = useState({
@@ -15,13 +17,22 @@ export default function useBookingState() {
     comment: '',
   });
 
-  const visibleResources = useMemo(() => filterResources(resources, typeFilter, query), [query, typeFilter]);
+  const visibleResources = useMemo(() => filterResources(resources, typeFilter, query), [resources, typeFilter, query]);
 
-  const selectedResource = resources.find((item) => item.id === selectedResourceId) ?? resources[0];
+  const selectedResource = useMemo(
+    () => resources.find((item) => item.id === selectedResourceId) ?? resources[0] ?? mockResources[0],
+    [resources, selectedResourceId],
+  );
   const slotBooking = findBookingForSlot(bookings, selectedResource.id, selectedSlot.day, selectedSlot.time);
   const myBookings = bookings.filter((booking) => booking.owner === form.owner);
   const occupiedToday = bookings.filter((booking) => booking.day === 'wed').length;
   const activeBookingsCount = bookings.length;
+
+  useEffect(() => {
+    if (resources.length > 0 && !resources.some((resource) => resource.id === selectedResourceId)) {
+      setSelectedResourceId(resources[0].id);
+    }
+  }, [resources, selectedResourceId]);
 
   function selectResource(resourceId) {
     setSelectedResourceId(resourceId);
@@ -69,6 +80,8 @@ export default function useBookingState() {
     form,
     setForm,
     typeOptions,
+    resourcesLoading,
+    resourcesError,
     visibleResources,
     selectedResource,
     slotBooking,
